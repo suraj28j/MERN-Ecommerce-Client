@@ -1,7 +1,10 @@
 import CommonForm from '@/components/common/Form'
 import { registerFormControls } from '@/config'
+import { registerUser } from '@/store/auth-slice'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
+import { Link, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 
 const AuthRegister = () => {
 
@@ -12,10 +15,25 @@ const AuthRegister = () => {
   }
 
   const [formData, setFormData] = useState(intialState)
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
 
-  const onSubmit = () => {
 
+  const onSubmit = (event) => {
+    event.preventDefault();
+    dispatch(registerUser(formData)).then((data) => {
+      // console.log(data)
+      if (data?.payload?.success) {
+        toast(`${data?.payload?.message}`);
+        navigate("/auth/login")
+      } else {
+        toast(`${data?.payload?.message}`);
+      }
+    })
   }
+
+  // console.log(formData);
+
   return (
     <div className='mx-auto w-full max-w-md space-y-6'>
       <div className='text-center'>
@@ -26,10 +44,11 @@ const AuthRegister = () => {
         </p>
       </div>
       <CommonForm
-      formControls={registerFormControls}
-      buttonText={'Sign Up'}
-      formData={setFormData}
-      onSubmit={onSubmit}
+        formControls={registerFormControls}
+        formData={formData}
+        setFormData={setFormData}
+        onSubmit={onSubmit}
+        buttonText={'Sign Up'}
       />
     </div>
   )

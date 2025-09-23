@@ -17,10 +17,11 @@ import ShoppingListing from "./pages/shopping-view/Listing"
 import CheckAuth from "./components/common/Check-auth"
 import AdminOrders from "./pages/admin-view/Orders"
 import UnauthPage from "./pages/unauth-page"
+import { useSelector } from "react-redux"
 
 function App() {
-  const isAuthenticated = false;
-  const user = null
+
+  const { isAuthenticated, user } = useSelector(state => state.auth)
   return (
     <div className="flex flex-col over-flow-hedden bg-white">
       <h1>Header Component</h1>
@@ -56,7 +57,7 @@ function App() {
           <Route path="checkout" element={<ShoppingCheckout />} />
           <Route path="account" element={<ShoppingAccount />} />
         </Route>
-        
+
         <Route path="/unauth-page" element={<UnauthPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
