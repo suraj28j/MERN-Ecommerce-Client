@@ -17,11 +17,23 @@ import ShoppingListing from "./pages/shopping-view/Listing"
 import CheckAuth from "./components/common/Check-auth"
 import AdminOrders from "./pages/admin-view/Orders"
 import UnauthPage from "./pages/unauth-page"
-import { useSelector } from "react-redux"
+import { useDispatch, useSelector } from "react-redux"
+import { useEffect } from "react"
+import { checkAuth } from "./store/auth-slice"
+import { Skeleton } from "./components/ui/skeleton"
 
 function App() {
 
-  const { isAuthenticated, user } = useSelector(state => state.auth)
+  const { isAuthenticated, user, isLoading } = useSelector(state => state.auth)
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(checkAuth())
+  }, [dispatch])
+
+  if (isLoading)
+    return <Skeleton className="h-[800px] w-full bg-black " />
+
   return (
     <div className="flex flex-col over-flow-hedden bg-white">
       <h1>Header Component</h1>
@@ -42,7 +54,7 @@ function App() {
           </CheckAuth>
         } >
           <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="product" element={<AdminProducts />} />
+          <Route path="products" element={<AdminProducts />} />
           <Route path="orders" element={<AdminOrders />} />
           <Route path="feature" element={<AdminFeature />} />
         </Route>

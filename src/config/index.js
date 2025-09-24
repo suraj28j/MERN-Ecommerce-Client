@@ -1,40 +1,40 @@
 export const registerFormControls = [
     {
-        name : "userName",
+        name: "userName",
         label: "User Name",
         placeholder: "Enter your user name",
         componantType: "input",
-        type:"text"
+        type: "text"
     },
     {
-        name : "email",
+        name: "email",
         label: "Email",
         placeholder: "Enter your user email",
         componantType: "input",
-        type:"email"
+        type: "email"
     },
     {
-        name : "password",
+        name: "password",
         label: "Password",
         placeholder: "Enter your user password",
         componantType: "input",
-        type:"password"
+        type: "password"
     }
 ]
 
 export const loginFormControls = [
     {
-        name : "email",
+        name: "email",
         label: "Email",
         placeholder: "Enter your user email",
         componantType: "input",
-        type:"email"
+        type: "email"
     },
     {
-        name : "password",
+        name: "password",
         label: "Password",
         placeholder: "Enter your user password",
         componantType: "input",
-        type:"password"
+        type: "password"
     }
 ]
