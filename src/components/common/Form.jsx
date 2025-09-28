@@ -1,19 +1,18 @@
-import React from 'react'
 import { Label } from '../ui/label'
-import { Select } from '../ui/select';
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@radix-ui/react-select';
+import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 const CommonForm = ({ formControls, formData, setFormData, onSubmit, buttonText }) => {
 
     const renderInputByComponentType = (getControlItem) => {
         let element = null;
         const value = formData[getControlItem.name] || '';
-        switch (getControlItem.componantType) {
+        switch (getControlItem.componentType) {
             case 'input':
                 element = (
-                    <input
+                    <Input
                         name={getControlItem.name}
                         placeholder={getControlItem.placeholder}
                         id={getControlItem.name}
@@ -33,7 +32,7 @@ const CommonForm = ({ formControls, formData, setFormData, onSubmit, buttonText 
                         [getControlItem.name]: value
                     })} value={value}>
                         <SelectTrigger className='w-full'>
-                            <SelectValue placeholder={getControlItem.placeholder} />
+                            <SelectValue placeholder={getControlItem.label} />
                         </SelectTrigger>
                         <SelectContent>
                             {
@@ -42,7 +41,6 @@ const CommonForm = ({ formControls, formData, setFormData, onSubmit, buttonText 
                             }
                         </SelectContent>
                     </Select>
-
                 )
                 break;
 
@@ -63,7 +61,7 @@ const CommonForm = ({ formControls, formData, setFormData, onSubmit, buttonText 
 
 
             default:
-                element = <input
+                element = <Input
                     name={getControlItem.name}
                     placeholder={getControlItem.placeholder}
                     id={getControlItem.name}
@@ -90,7 +88,7 @@ const CommonForm = ({ formControls, formData, setFormData, onSubmit, buttonText 
                     ))
                 }
             </div>
-            <Button type='submit' className="mt-2 w-full">{buttonText || 'submit'}</Button>
+            <Button type='submit' className="mt-2 w-full">{buttonText || 'Submit'}</Button>
         </form>
     )
 }

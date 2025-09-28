@@ -36,7 +36,7 @@ function App() {
 
   return (
     <div className="flex flex-col over-flow-hedden bg-white">
-      <h1>Header Component</h1>
+      {/* <h1>Header Component</h1> */}
 
       <Routes>
         <Route path="/auth" element={

@@ -10,7 +10,7 @@ const AdminLayout = () => {
     return (
         <div className='flex min-h-screen w-full'>
             {/* admin sidebar */}
-            <AdminSidebar open={openSideBar} setOpen={setOpenSidebar}/>
+            <AdminSidebar open={openSideBar} setOpen={setOpenSidebar} />
             <div className='flex flex-1 flex-col'>
                 {/* admin header */}
                 <AdminHeader setOpen={setOpenSidebar} />
