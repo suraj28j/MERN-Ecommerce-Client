@@ -4,7 +4,14 @@ import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
-const CommonForm = ({ formControls, formData, setFormData, onSubmit, buttonText }) => {
+const CommonForm = ({
+    formControls,
+    formData,
+    setFormData,
+    onSubmit,
+    buttonText,
+    isButtonDisable
+}) => {
 
     const renderInputByComponentType = (getControlItem) => {
         let element = null;
@@ -88,7 +95,7 @@ const CommonForm = ({ formControls, formData, setFormData, onSubmit, buttonText 
                     ))
                 }
             </div>
-            <Button type='submit' className="mt-2 w-full">{buttonText || 'Submit'}</Button>
+            <Button disabled = {isButtonDisable} type='submit' className="mt-2 w-full">{buttonText || 'Submit'}</Button>
         </form>
     )
 }

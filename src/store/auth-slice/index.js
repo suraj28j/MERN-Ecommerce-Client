@@ -25,6 +25,15 @@ export const loginUser = createAsyncThunk('/auth/login',
     }
 )
 
+export const logoutUser = createAsyncThunk('/auth/logout',
+    async () => {
+        const response = await axios.post("http://localhost:8000/api/auth/logout",{}, {
+            withCredentials: true
+        })
+        return response.data
+    }
+)
+
 export const checkAuth = createAsyncThunk('/auth/checkauth',
     async () => {
         const response = await axios.get("http://localhost:8000/api/auth/check-auth",
@@ -88,6 +97,12 @@ const authSlice = createSlice({
                 state.isLoading = false;
                 state.user = null;
                 state.isAuthenticated = false;
+            })
+
+            .addCase(logoutUser.fulfilled, (state, action) => {
+                state.isLoading = false;
+                state.user = null;
+                state.isAuthenticated = false
             })
     }
 })

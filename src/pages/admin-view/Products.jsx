@@ -5,7 +5,7 @@ import { addProductFormElements } from '@/config'
 import { useEffect, useState } from 'react'
 import ProductImageUpload from './Image-upload'
 import { useDispatch, useSelector } from 'react-redux'
-import { addNewProduct, fetchAllProducts } from '@/store/admin/products-slice'
+import { addNewProduct, deleteProduct, editProduct, fetchAllProducts } from '@/store/admin/products-slice'
 import { toast } from 'sonner'
 import AdminProductTile from '@/components/admin-view/Product-tile'
 
@@ -28,26 +28,55 @@ const AdminProducts = () => {
     const [imageFile, setImageFile] = useState(null)
     const [uploadedImageUrl, setUploadedImageUrl] = useState("")
     const [imageLoadingState, setImageLoadingState] = useState(false)
+    const [currentEditedId, setCurrentEditedId] = useState(null);
     const { productList } = useSelector(state => state.adminProducts)
 
     const dispatch = useDispatch()
 
     const onSubmit = (event) => {
         event.preventDefault();
-        dispatch(addNewProduct({
-            ...formData,
-            image: uploadedImageUrl
-        })).then((data) => {
-            console.log(data);
-            if (data?.payload.success) {
+        currentEditedId !== null ?
+            dispatch(editProduct({ id: currentEditedId, formData }))
+                .then((data) => {
+                    // console.log("Edit : ", data);
+                    if (data?.payload?.success) {
+                        dispatch(fetchAllProducts())
+                        setFormData(initialFormData)
+                        setOpenCreatProductDialog(false)
+                        setCurrentEditedId(null)
+                    }
+                })
+            :
+            dispatch(addNewProduct({
+                ...formData,
+                image: uploadedImageUrl
+            })).then((data) => {
+                console.log(data);
+                if (data?.payload.success) {
+                    dispatch(fetchAllProducts())
+                    setImageFile(null);
+                    setFormData(initialFormData);
+                    setOpenCreatProductDialog(false);
+                    toast(`Product add successfully`)
+                }
+            })
+    }
+
+    const handleDelete = (getCurrentProductId) => {
+        // console.log(getCurrentProductId);
+        dispatch(deleteProduct(getCurrentProductId)).then((data)=>{
+            if(data.payload.success){
                 dispatch(fetchAllProducts())
-                setImageFile(null);
-                setFormData(initialFormData);
-                setOpenCreatProductDialog(false);
-                toast(`Product add successfully`)
             }
         })
     }
+
+    const isFormValid = () => {
+        return Object.keys(formData)
+            .map((key) => formData[key] !== "")
+            .every((item) => item);
+    }
+
 
     useEffect(() => {
         dispatch(fetchAllProducts());
@@ -62,13 +91,32 @@ const AdminProducts = () => {
             <div className='grid gap-4 md:grid-cols-3 lg:grid-clos-4'>
                 {
                     productList && productList.length > 0 ?
-                        productList.map((productItem) => <AdminProductTile product={productItem} key={productItem._id} />) : null
+                        productList.map((productItem) => <AdminProductTile
+                            setFormData={setFormData}
+                            setCurrentEditedId={setCurrentEditedId}
+                            setOpenCreatProductDialog={setOpenCreatProductDialog}
+                            product={productItem}
+                            key={productItem._id}
+                            handleDelete={handleDelete}
+                        />
+                        ) : null
                 }
             </div>
-            <Sheet open={openCreatProductDialog} onOpenChange={() => setOpenCreatProductDialog(false)} >
+            <Sheet
+                open={openCreatProductDialog}
+                onOpenChange={() => {
+                    setOpenCreatProductDialog(false);
+                    setCurrentEditedId(null)
+                    setFormData(initialFormData)
+                }
+                } >
                 <SheetContent side="right" className="overflow-auto">
                     <SheetHeader>
-                        <SheetTitle>Add New Product</SheetTitle>
+                        <SheetTitle>
+                            {
+                                currentEditedId !== null ? 'Edit Product' : 'Add New Product'
+                            }
+                        </SheetTitle>
                         <SheetDescription />  {/* Fixed SheetDescription warning */}
                     </SheetHeader>
                     <div className='px-6 mb-6 flex flex-col gap-8'>
@@ -79,12 +127,14 @@ const AdminProducts = () => {
                             setUploadedImageUrl={setUploadedImageUrl}
                             setImageLoadingState={setImageLoadingState}
                             imageLoadingState={imageLoadingState}
+                            isEditMode={currentEditedId !== null}
                         />
                         <CommonForm
                             onSubmit={onSubmit} formData={formData}
                             setFormData={setFormData}
-                            buttonText="Add"
+                            buttonText={currentEditedId !== null ? "Edit" : "Add"}
                             formControls={addProductFormElements}
+                            isButtonDisable={!isFormValid()}
                         >
                         </CommonForm>
                     </div>

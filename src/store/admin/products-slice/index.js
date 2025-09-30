@@ -30,7 +30,7 @@ export const fetchAllProducts = createAsyncThunk(
 
 export const editProduct = createAsyncThunk(
     '/product/editproduct',
-    async (id, formData) => {
+    async ({id, formData}) => {
         const result = await axios.put(`http://localhost:8000/api/admin/products/edit/${id}`, formData, {
             headers: {
                 "Content-Type": 'application/json'
