@@ -41,7 +41,7 @@ export const checkAuth = createAsyncThunk('/auth/checkauth',
                 withCredentials: true,
                 headers: {
                     "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-                    Expires: '0'
+                    // Expires: '0'
                 }
             }
         )
