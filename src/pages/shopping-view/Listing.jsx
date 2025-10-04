@@ -1,34 +1,40 @@
 import ProductFilter from '@/components/shopping-view/Filter'
+import ProductDetails from '@/components/shopping-view/Product-details'
 import ShoppingProducTile from '@/components/shopping-view/Product-tile'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@/components/ui/dropdown-menu'
 import { sortOptions } from '@/config'
-import { fetchAllFilteredProducts } from '@/store/shop/products-slice'
+import { addToCart, fetchCartItems } from '@/store/shop/cart-slice'
+import { fetchAllFilteredProducts, fetchProductDetails } from '@/store/shop/products-slice'
 import { ArrowUpDownIcon } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { createSearchParams, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 
 const createSearchParamsHelper = (filterParams) => {
+
   const queryParasms = []
   for (const [key, value] of Object.entries(filterParams)) {
+
     if (Array.isArray(value) && value.length > 0) {
       const paramValue = value.join(",");
       queryParasms.push(`${key}=${encodeURIComponent(paramValue)}`)
     }
   }
-  // console.log("queryParasms : ", queryParasms);
-
   return queryParasms.join('&');
 }
 
 const ShoppingListing = () => {
   const dispatch = useDispatch()
-  const { productList } = useSelector(state => state.shopProducts)
+  const { productList, productDetails } = useSelector(state => state.shopProducts)
+  const { user } = useSelector(state => state.auth)
+
   const [filters, setFilters] = useState({})
   const [sort, setSort] = useState(null)
   const [searchParams, setSearchParams] = useSearchParams()
-
+  const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
+  
   const handlSort = (value) => {
     setSort(value)
   }
@@ -36,6 +42,7 @@ const ShoppingListing = () => {
   const handleFilter = (getSectionId, getCurrentOption) => {
     // console.log(getSectionId, getCurrentOption);
     let cpyFilters = { ...filters }
+
     const indexOfCurrentSection = Object.keys(cpyFilters).indexOf(getSectionId);
 
     if (indexOfCurrentSection === -1) {
@@ -44,6 +51,7 @@ const ShoppingListing = () => {
       }
     } else {
       const indexOfCurrentOption = cpyFilters[getSectionId].indexOf(getCurrentOption);
+
       if (indexOfCurrentOption === -1)
         cpyFilters[getSectionId].push(getCurrentOption)
       else
@@ -51,6 +59,23 @@ const ShoppingListing = () => {
     }
     setFilters(cpyFilters)
     sessionStorage.setItem('filters', JSON.stringify(cpyFilters));
+  }
+
+  const handleGetProductDetails = (getCurrentProductId) => {
+    // console.log(getCurrentProductId);
+    dispatch(fetchProductDetails(getCurrentProductId));
+  }
+
+  const handleAddToCart = (getCurrentProductId) => {
+    // console.log(getCurrentProductId);
+    dispatch(addToCart({ userId: user?.id, productId: getCurrentProductId, quantity: 1 }))
+      .then(data => {
+        if (data?.payload?.success) {
+          dispatch(fetchCartItems(user?.id));
+          toast(`Product is added to cart`)
+        }
+      }
+      )
   }
 
   useEffect(() => {
@@ -67,10 +92,16 @@ const ShoppingListing = () => {
   // fetch list of product
   useEffect(() => {
     if (filters !== null && sort !== null)
-      dispatch(fetchAllFilteredProducts({ filterParams:filters, sortParams:sort }))
+      dispatch(fetchAllFilteredProducts({ filterParams: filters, sortParams: sort }))
   }, [dispatch, sort, filters])
 
+  useEffect(() => {
+    if (productDetails !== null)
+      setOpenDetailsDialog(true)
+  }, [productDetails])
+
   // console.log(productList);
+  // console.log(productDetails);
 
   return (
     <div className='grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 p-4 md:p-6'>
@@ -104,11 +135,12 @@ const ShoppingListing = () => {
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4'>
           {
             productList && productList.length > 0 ?
-              productList.map(productItem => <ShoppingProducTile product={productItem} key={productItem._id} />)
+              productList.map(productItem => <ShoppingProducTile product={productItem} handleGetProductDetails={handleGetProductDetails} handleAddToCart={handleAddToCart} key={productItem._id} />)
               : null
           }
         </div>
       </div>
+      <ProductDetails open={openDetailsDialog} setOpen={setOpenDetailsDialog} productDetails={productDetails} />
     </div>
   )
 }

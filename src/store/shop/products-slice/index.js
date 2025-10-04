@@ -3,8 +3,17 @@ import axios from "axios";
 
 const initialState = {
     isLoading: false,
-    productList: []
+    productList: [],
+    productDetails: null
 }
+
+export const fetchProductDetails = createAsyncThunk(
+    '/product/fetchProductDetails',
+    async (id) => {
+        const result = await axios.get(`http://localhost:8000/api/shop/products/get/${id}`)
+        return result?.data;
+    }
+)
 
 export const fetchAllFilteredProducts = createAsyncThunk(
     '/product/fetchallproducts',
@@ -33,6 +42,18 @@ const shopProductSlice = createSlice({
             .addCase(fetchAllFilteredProducts.rejected, (state, action) => {
                 state.isLoading = false
                 state.productList = [];
+            })
+
+            .addCase(fetchProductDetails.pending, (state, action) => {
+                state.isLoading = true
+            })
+            .addCase(fetchProductDetails.fulfilled, (state, action) => {
+                state.isLoading = false;
+                state.productDetails = action.payload.data;
+            })
+            .addCase(fetchProductDetails.rejected, (state, action) => {
+                state.isLoading = false
+                state.productDetails = null;
             })
 
     }
