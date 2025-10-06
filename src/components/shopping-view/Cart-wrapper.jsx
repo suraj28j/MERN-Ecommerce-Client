@@ -4,7 +4,7 @@ import { SheetContent, SheetHeader, SheetTitle, SheetDescription } from "../ui/s
 import UserCartItemsContent from "./Cart-items-content"
 
 
-const UserCartWrapper = ({ cartItems }) => {
+const UserCartWrapper = ({ cartItems, setOpenCartSheet }) => {
     const navigate = useNavigate();
     let totalCartAmmount = cartItems && cartItems.length > 0 ?
         cartItems.reduce((acc, curr) => acc + (curr?.salePrice > 0 ? curr?.salePrice : curr?.price) * curr?.quantity, 0)
@@ -24,7 +24,12 @@ const UserCartWrapper = ({ cartItems }) => {
                         <span className="font-bold">$ {totalCartAmmount}</span>
                     </div>
                 </div>
-                <Button className="w-full mt-6" onClick={()=>navigate('/shop/checkout')}>Checkout</Button>
+                <Button className="w-full mt-6"
+                    onClick={() => {
+                        navigate('/shop/checkout');
+                        setOpenCartSheet(false)
+                    }
+                    }>Checkout</Button>
                 <SheetDescription />
             </SheetHeader>
         </SheetContent>

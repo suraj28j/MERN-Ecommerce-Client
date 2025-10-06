@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { addProductFormElements } from '@/config'
 import { useEffect, useState } from 'react'
-import ProductImageUpload from './Image-upload'
+import ProductImageUpload from '../../components/admin-view/Image-upload'
 import { useDispatch, useSelector } from 'react-redux'
 import { addNewProduct, deleteProduct, editProduct, fetchAllProducts } from '@/store/admin/products-slice'
 import { toast } from 'sonner'
@@ -88,7 +88,7 @@ const AdminProducts = () => {
             <div className='mb-5 w-full flex justify-end'>
                 <Button onClick={() => setOpenCreatProductDialog(true)}>Add New Product</Button>
             </div>
-            <div className='grid gap-4 md:grid-cols-3 lg:grid-clos-4'>
+            <div className='grid gap-4 md:grid-cols-3 lg:grid-cols-4'>
                 {
                     productList && productList.length > 0 ?
                         productList.map((productItem) => <AdminProductTile
@@ -117,7 +117,7 @@ const AdminProducts = () => {
                                 currentEditedId !== null ? 'Edit Product' : 'Add New Product'
                             }
                         </SheetTitle>
-                        <SheetDescription />  {/* Fixed SheetDescription warning */}
+                        <SheetDescription />  
                     </SheetHeader>
                     <div className='px-6 mb-6 flex flex-col gap-8'>
                         <ProductImageUpload

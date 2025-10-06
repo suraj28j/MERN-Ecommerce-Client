@@ -67,7 +67,10 @@ const HeaderRightContent = () => {
         <ShoppingCart className='h-6 w-6' />
         <span className="sr-only" >User cart</span>
       </Button>
-      <UserCartWrapper cartItems={cartItems && cartItems.items && cartItems.items.length > 0 ? cartItems.items : []} />
+      <UserCartWrapper
+        cartItems={cartItems && cartItems.items && cartItems.items.length > 0 ? cartItems.items : []}
+        setOpenCartSheet={setOpenCartSheet}
+      />
     </Sheet>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -25,7 +25,7 @@ const Address = () => {
     const handleManageAddress = (event) => {
         event.preventDefault();
 
-        if (addressList.length >= 3 && currentEditedId === null) {
+        if (addressList.length >= 2 && currentEditedId === null) {
             setFormData(initialAddressFormData);
             toast("You can add max 3 address only")
             return;
@@ -94,7 +94,7 @@ const Address = () => {
 
     return (
         <Card>
-            <div className="mb-5 p-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+            <div className="mb-5 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {
                     addressList && addressList.length > 0 ?
                         addressList.map(singleAddressItem =>

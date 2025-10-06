@@ -1,9 +1,10 @@
+import AdminOrdersView from '@/components/admin-view/Orders'
 import React from 'react'
 
 const AdminOrders = () => {
   return (
     <div>
-      AdminOrders
+      <AdminOrdersView />
     </div>
   )
 }
