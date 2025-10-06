@@ -1,9 +1,11 @@
+import { useNavigate } from "react-router-dom"
 import { Button } from "../ui/button"
 import { SheetContent, SheetHeader, SheetTitle, SheetDescription } from "../ui/sheet"
 import UserCartItemsContent from "./Cart-items-content"
 
 
 const UserCartWrapper = ({ cartItems }) => {
+    const navigate = useNavigate();
     let totalCartAmmount = cartItems && cartItems.length > 0 ?
         cartItems.reduce((acc, curr) => acc + (curr?.salePrice > 0 ? curr?.salePrice : curr?.price) * curr?.quantity, 0)
         : 0;
@@ -22,7 +24,7 @@ const UserCartWrapper = ({ cartItems }) => {
                         <span className="font-bold">$ {totalCartAmmount}</span>
                     </div>
                 </div>
-                <Button className="w-full mt-6">Checkout</Button>
+                <Button className="w-full mt-6" onClick={()=>navigate('/shop/checkout')}>Checkout</Button>
                 <SheetDescription />
             </SheetHeader>
         </SheetContent>

@@ -34,7 +34,7 @@ const ShoppingListing = () => {
   const [sort, setSort] = useState(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
-  
+
   const handlSort = (value) => {
     setSort(value)
   }
@@ -74,8 +74,7 @@ const ShoppingListing = () => {
           dispatch(fetchCartItems(user?.id));
           toast(`Product is added to cart`)
         }
-      }
-      )
+      })
   }
 
   useEffect(() => {
@@ -135,12 +134,22 @@ const ShoppingListing = () => {
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4'>
           {
             productList && productList.length > 0 ?
-              productList.map(productItem => <ShoppingProducTile product={productItem} handleGetProductDetails={handleGetProductDetails} handleAddToCart={handleAddToCart} key={productItem._id} />)
+              productList.map(productItem =>
+                <ShoppingProducTile
+                  product={productItem}
+                  handleGetProductDetails={handleGetProductDetails}
+                  handleAddToCart={handleAddToCart}
+                  key={productItem._id}
+                />)
               : null
           }
         </div>
       </div>
-      <ProductDetails open={openDetailsDialog} setOpen={setOpenDetailsDialog} productDetails={productDetails} />
+      <ProductDetails
+        open={openDetailsDialog}
+        setOpen={setOpenDetailsDialog}
+        productDetails={productDetails}
+      />
     </div>
   )
 }

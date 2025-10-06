@@ -3,13 +3,15 @@ import authReducer from "./auth-slice/index"
 import adminProductSlice from "./admin/products-slice/index"
 import shopProductSlice from "./shop/products-slice/index"
 import shopCartSlice from "./shop/cart-slice/index"
+import shopAddressSlice from "./shop/address-slice/index"
 
 const store = configureStore({
     reducer: {
         auth: authReducer,
         adminProducts: adminProductSlice,
         shopProducts: shopProductSlice,
-        shopCart: shopCartSlice
+        shopCart: shopCartSlice,
+        shopAddress: shopAddressSlice
     }
 })
 
