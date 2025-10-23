@@ -33,7 +33,7 @@ const brandWithIcon = [
 const ShoppingHome = () => {
 
   const [currentSlide, setCurrentSlide] = useState(0)
-   const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
+  const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
   const { productList, productDetails } = useSelector(state => state.shopProducts)
   const { user } = useSelector(state => state.auth)
   const dispatch = useDispatch()
@@ -76,9 +76,9 @@ const ShoppingHome = () => {
   }, [dispatch])
 
   useEffect(() => {
-      if (productDetails !== null)
-        setOpenDetailsDialog(true)
-    }, [productDetails])
+    if (productDetails !== null)
+      setOpenDetailsDialog(true)
+  }, [productDetails])
 
   return (
     <div className='flex flex-col min-h-screen'>
@@ -138,6 +138,7 @@ const ShoppingHome = () => {
                 <Card
                   className="cursor-pointer hover:shadow-lg transition-shadow"
                   onClick={() => handleNavigateToListingPage(brandItem, 'brand')}
+                  key={brandItem.id}
                 >
                   <CardContent className="flex flex-col items-center justify-center p-6">
                     <brandItem.icon className='w-12 h-12 mb-4 text-primary' />
@@ -154,7 +155,13 @@ const ShoppingHome = () => {
           <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
             {
               productList && productList.length > 0 ?
-                productList.map((productItem) => <ShoppingProducTile product={productItem} handleGetProductDetails={handleGetProductDetails} handleAddToCart={handleAddToCart} />)
+                productList.map((productItem) =>
+                  <ShoppingProducTile
+                    product={productItem}
+                    handleGetProductDetails={handleGetProductDetails}
+                    handleAddToCart={handleAddToCart}
+                    key={productItem._id}
+                  />)
                 : null
             }
           </div>

@@ -1,12 +1,36 @@
 import { Button } from "../ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import AdminOrderDetailsView from "./Order-details"
 import { Dialog } from "../ui/dialog"
+import { useDispatch, useSelector } from "react-redux"
+import { getAllOrdersForAdmin, getOrderDetailsForAdmin, resetOrerDetails } from "@/store/admin/order-slice"
+import { Badge } from "../ui/badge"
 
 const AdminOrdersView = () => {
-  const [openDetailsDialog,setOpenDetailsDialog] = useState(false)
+  const [openDetailsDialog, setOpenDetailsDialog] = useState(false)
+  const { orderList, orderDetails } = useSelector(state => state.adminOrder)
+  const dispatch = useDispatch();
+
+  const handleFetchOrderDetails = (getId) => {
+    dispatch(getOrderDetailsForAdmin(getId));
+  }
+
+  useEffect(() => {
+    dispatch(getAllOrdersForAdmin());
+  }, [dispatch])
+
+  useEffect(() => {
+    if (orderDetails !== null)
+      setOpenDetailsDialog(true);
+  }, [orderDetails])
+
+  // console.log("orderDetails", orderDetails);
+  // console.log(orderList);
+
+
+
   return (
     <Card>
       <CardHeader>
@@ -26,18 +50,45 @@ const AdminOrdersView = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow>
-              <TableCell>12345</TableCell>
-              <TableCell>6/10/2025</TableCell>
-              <TableCell>In Process</TableCell>
-              <TableCell>$ 1000</TableCell>
-              <TableCell>
-                <Dialog open={openDetailsDialog} onOpenChange={setOpenDetailsDialog}>
-                  <Button onClick={()=>setOpenDetailsDialog(true)}>View Details</Button>
-                  <AdminOrderDetailsView/>
-                </Dialog>
-              </TableCell>
-            </TableRow>
+            {
+              orderList && orderList.length > 0 ?
+                orderList.map(orderItem =>
+                  <TableRow key={orderItem._id}>
+                    <TableCell>{orderItem?._id}</TableCell>
+                    <TableCell>{orderItem?.orderDate.split("T")[0]}</TableCell>
+                    <TableCell>
+                      <Badge
+                        className={`py-1 px-2 pb-1.5 ${orderItem?.orderStatus === 'confirm'
+                          ? 'bg-green-500'
+                          : orderItem?.orderStatus === 'rejected' ? 'bg-red-600'
+                            : 'bg-black'
+                          }`}
+                      >
+                        {orderItem?.orderStatus}
+                      </Badge>
+
+                    </TableCell>
+                    <TableCell>$ {orderItem?.totalAmount}</TableCell>
+                    <TableCell>
+                      <Dialog
+                        open={openDetailsDialog}
+                        onOpenChange={() => {
+                          setOpenDetailsDialog(false);
+                          dispatch(resetOrerDetails())
+                        }}
+                      >
+                        <Button
+                          onClick={() =>
+                            handleFetchOrderDetails(orderItem?._id)}
+                        >
+                          View Details
+                        </Button>
+                        <AdminOrderDetailsView orderDetails={orderDetails} />
+                      </Dialog>
+                    </TableCell>
+                  </TableRow>
+                ) : null
+            }
           </TableBody>
         </Table>
       </CardContent>

@@ -1,6 +1,6 @@
 import { ChartNoAxesCombined, CircleStar, LayoutDashboard, ShoppingBasket } from "lucide-react"
 import { useNavigate } from "react-router-dom"
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../ui/sheet";
 
 
 const AdminSidebar = ({ open, setOpen }) => {
@@ -51,12 +51,13 @@ const AdminSidebar = ({ open, setOpen }) => {
             <SheetHeader className="border-b">
               <SheetTitle className='flex gap-2 mt-5 mb-5'>
                 <ChartNoAxesCombined size={30} />
-                <h1 className="text-2xl font-extrabold">Admin Panel</h1>
+                <p className="text-2xl font-extrabold">Admin Panel</p>
               </SheetTitle>
             </SheetHeader>
             <MenuItems setOpen={setOpen} />
           </div>
         </SheetContent>
+        <SheetDescription/>
       </Sheet>
       <aside className="hidden w-64 flex-col border-r bg-background p-6 lg:flex">
         <div className="flex items-center cursor-pointer gap-2" onClick={() => navigate('/admin/dashboard')}>
