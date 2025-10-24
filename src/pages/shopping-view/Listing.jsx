@@ -29,7 +29,7 @@ const ShoppingListing = () => {
   const dispatch = useDispatch()
   const { productList, productDetails } = useSelector(state => state.shopProducts)
   const { user } = useSelector(state => state.auth)
-
+  const { cartItems } = useSelector(state => state.shopCart)
   const [filters, setFilters] = useState({})
   const [sort, setSort] = useState(null)
   const [searchParams, setSearchParams] = useSearchParams()
@@ -67,15 +67,34 @@ const ShoppingListing = () => {
     dispatch(fetchProductDetails(getCurrentProductId));
   }
 
-  const handleAddToCart = (getCurrentProductId) => {
+  const handleAddToCart = (getCurrentProductId,getTotalStock) => {
     // console.log(getCurrentProductId);
-    dispatch(addToCart({ userId: user?.id, productId: getCurrentProductId, quantity: 1 }))
-      .then(data => {
-        if (data?.payload?.success) {
-          dispatch(fetchCartItems(user?.id));
-          toast(`Product is added to cart`)
+    // console.log("cartItems : ", cartItems);
+
+    let getCartItems = cartItems.items || [];
+
+    if (getCartItems.length) {
+      const indexOfCurrentItem = getCartItems.findIndex(item => item.productId === getCurrentProductId)
+      if (indexOfCurrentItem > -1) {
+        const getQuantity = getCartItems[indexOfCurrentItem].quantity;
+        if(getQuantity+1>getTotalStock){
+          toast(`Only ${getQuantity} quantity can be added for this item`)
+          return;
         }
+      }
+    }
+    dispatch(
+      addToCart({
+        userId: user?.id,
+        productId: getCurrentProductId,
+        quantity: 1
       })
+    ).then(data => {
+      if (data?.payload?.success) {
+        dispatch(fetchCartItems(user?.id));
+        toast(`Product is added to cart`)
+      }
+    })
   }
 
   useEffect(() => {
@@ -100,7 +119,7 @@ const ShoppingListing = () => {
       setOpenDetailsDialog(true)
   }, [productDetails])
 
-  console.log("productList : ",productList);
+  // console.log("productList : ",productList);
   // console.log(productDetails);
 
   return (

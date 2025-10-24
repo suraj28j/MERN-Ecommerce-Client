@@ -18,9 +18,23 @@ const ProductDetails = ({ open, setOpen, productDetails }) => {
 
     const dispatch = useDispatch()
     const { user } = useSelector(state => state.auth)
+    const { cartItems } = useSelector(state => state.shopCart)
 
-    const handleAddToCart = (getCurrentProductId) => {
+
+    const handleAddToCart = (getCurrentProductId, getTotalStock) => {
         // console.log(getCurrentProductId);
+        let getCartItems = cartItems.items || [];
+
+        if (getCartItems.length) {
+            const indexOfCurrentItem = getCartItems.findIndex(item => item.productId === getCurrentProductId)
+            if (indexOfCurrentItem > -1) {
+                const getQuantity = getCartItems[indexOfCurrentItem].quantity;
+                if (getQuantity + 1 > getTotalStock) {
+                    toast(`Only ${getQuantity} quantity can be added for this item`)
+                    return;
+                }
+            }
+        }
         dispatch(addToCart({ userId: user?.id, productId: getCurrentProductId, quantity: 1 }))
             .then(data => {
                 if (data?.payload?.success) {
@@ -67,7 +81,25 @@ const ProductDetails = ({ open, setOpen, productDetails }) => {
                         <span className="text-muted-foreground">(4.5)</span>
                     </div>
                     <div className="mt-4 mb-5">
-                        <Button className="w-full" onClick={() => handleAddToCart(productDetails?._id)}>Add to cart</Button>
+                        {
+                            productDetails?.totalStock === 0 ? (
+                                <Button
+                                    className="w-full opacity-60 cursor-not-allowed"
+                                    onClick={() => handleAddToCart(productDetails?._id)}
+                                >
+                                    Out of Stock
+                                </Button>
+                            ) : (
+                                <Button
+                                    className="w-full"
+                                    onClick={() => handleAddToCart(productDetails?._id, productDetails?.totalStock)}
+                                >
+                                    Add to cart
+                                </Button>
+                            )
+
+                        }
+
                     </div>
                     <Separator />
                     <div className="max-h-[300px] overflow-auto">

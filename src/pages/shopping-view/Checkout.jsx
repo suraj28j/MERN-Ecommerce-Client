@@ -37,7 +37,7 @@ const ShoppingCheckout = () => {
       userId: user?.id,
       cartId: cartItems?._id,
       cartItems: cartItems.items.map(singleCartItem => ({
-        productId: singleCartItem?.payerId,
+        productId: singleCartItem?.productId,
         title: singleCartItem?.title,
         image: singleCartItem?.image,
         price: singleCartItem?.salePrice > 0 ? singleCartItem?.salePrice : singleCartItem?.price,

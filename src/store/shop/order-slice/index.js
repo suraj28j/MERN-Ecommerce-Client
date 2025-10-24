@@ -13,6 +13,8 @@ const initialState = {
 export const createNewOrder = createAsyncThunk(
     '/order/createNewOrder',
     async (orderData) => {
+        console.log("orderData ",orderData);
+        
         const response = await axios.post(`http://localhost:8000/api/shop/order/create`, orderData)
         return response.data;
     }

@@ -9,6 +9,9 @@ const UserCartItemsContent = ({ cartItem }) => {
 
   const { user } = useSelector(state => state.auth)
   const dispatch = useDispatch();
+  const { cartItems } = useSelector(state => state.shopCart)
+  const { productList } = useSelector(state => state.shopProducts)
+
 
   const handleCartItemDelete = (getCartitem) => {
     dispatch(deletCartItem({ userId: user?.id, productId: getCartitem?.productId }))
@@ -19,6 +22,28 @@ const UserCartItemsContent = ({ cartItem }) => {
   }
 
   const handleUpdateQuantity = (getCartitem, typeOfAction) => {
+
+    if (typeOfAction === 'plus') {
+
+      let getCartItems = cartItems.items || [];
+
+      if (getCartItems.length) {
+        const indexOfCurrentCartItem = getCartItems.findIndex(item => item.productId === getCartitem?.productId)
+        
+        const getCurrentProductIndex = productList.findIndex(product => product._id === getCartitem?.productId)
+        
+        const getTotalStock = productList[getCurrentProductIndex].totalStock 
+
+        if (indexOfCurrentCartItem > -1) {
+          const getQuantity = getCartItems[indexOfCurrentCartItem].quantity;
+          if (getQuantity + 1 > getTotalStock) {
+            toast(`Only ${getQuantity} quantity can be added for this item`)
+            return;
+          }
+        }
+      }
+
+    }
     dispatch(updateCartQuantity({
       userId: user?.id,
       productId: getCartitem?.productId,

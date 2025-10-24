@@ -17,9 +17,11 @@ const PaypalReturnPage = () => {
             const orderId = JSON.parse(sessionStorage.getItem("currentOrderId"));
 
             dispatch(capturePayment({ paymentId, payerId, orderId })).then((data) => {
+                console.log("data payload : ",data);
                 if (data?.payload?.success) {
+                    
                     sessionStorage.removeItem("currentOrderId");
-                    window.location.href = "/shop/payment-success";
+                    window.location.href = "/shop/payment-success"; 
                 }
             });
         }

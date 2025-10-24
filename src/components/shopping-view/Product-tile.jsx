@@ -5,8 +5,9 @@ import { Button } from '../ui/button'
 import { brandOptionsMap, categoryOptionsMap } from '@/config'
 
 const ShoppingProducTile = ({ product, handleGetProductDetails, handleAddToCart }) => {
+
     return (
-        <Card className="w-full max-w-sm mx-auto">
+        <Card className="w-full max-w-sm mx-auto" >
             <div onClick={() => handleGetProductDetails(product?._id)}>
                 <CardContent className="">
                     <div className='relative'>
@@ -50,9 +51,22 @@ const ShoppingProducTile = ({ product, handleGetProductDetails, handleAddToCart 
             </div>
             <CardFooter>
                 {
-                    product?.totalStock === 0 ?
-                        <Button onClick={() => handleAddToCart(product?._id)} className="w-full opacity-60 cursor-not-allowed">Out of Stock</Button> :
-                        <Button onClick={() => handleAddToCart(product?._id)} className="w-full">Add to cart</Button>
+                    product?.totalStock === 0 ? (
+                        <Button
+                            onClick={() => handleAddToCart(product?._id)}
+                            className="w-full opacity-60 cursor-not-allowed"
+                        >
+                            Out of Stock
+                        </Button>
+
+                    ) : (
+                        <Button
+                            onClick={() => handleAddToCart(product?._id, product?.totalStock)}
+                            className="w-full"
+                        >
+                            Add to cart
+                        </Button>
+                    )
                 }
                 {/* <Button onClick={() => handleAddToCart(product?._id)} className="w-full">Add to cart</Button> */}
             </CardFooter>
