@@ -15,7 +15,7 @@ const initialAddressFormData = {
     notes: ""
 }
 
-const Address = ({setCurrentSelectedAddress}) => {
+const Address = ({setCurrentSelectedAddress,selectedId}) => {
     const [formData, setFormData] = useState(initialAddressFormData)
     const [currentEditedId, setCurrentEditedId] = useState(null)
     const dispatch = useDispatch();
@@ -104,6 +104,7 @@ const Address = ({setCurrentSelectedAddress}) => {
                                 handleEditAddress={handleEditAddress}
                                 key={singleAddressItem._id}
                                 setCurrentSelectedAddress = {setCurrentSelectedAddress}
+                                selectedId = {selectedId}
                             />
                         ) : null
                 }

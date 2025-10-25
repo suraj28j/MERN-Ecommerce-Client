@@ -69,8 +69,14 @@ const HeaderRightContent = () => {
 
   return <div className='flex lg:items-center lg:flex-row flex-col gap-4'>
     <Sheet open={openCartSheet} onOpenChange={() => setOpenCartSheet(false)}>
-      <Button onClick={() => setOpenCartSheet(true)} variant="outline" size="icon">
+      <Button
+        onClick={() => setOpenCartSheet(true)}
+        variant="outline"
+        size="icon"
+        className='relative'
+      >
         <ShoppingCart className='h-6 w-6' />
+        <span className='absolute top-[-4px] right-[3px] text-sm font-bold'>{cartItems?.items?.length}</span>
         <span className="sr-only" >User cart</span>
       </Button>
       <UserCartWrapper

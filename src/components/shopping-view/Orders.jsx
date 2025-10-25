@@ -58,7 +58,7 @@ const ShoppingOrders = () => {
                     <TableCell>{orderItem?.orderDate.split("T")[0]}</TableCell>
                     <TableCell>
                       <Badge
-                        className={`py-1 px-2 pb-1.5 ${orderItem?.orderStatus === 'confirm'
+                        className={`py-1 px-2 pb-1.5 ${orderItem?.orderStatus === 'confirmed'
                           ? 'bg-green-500'
                           : orderItem?.orderStatus === 'rejected' ? 'bg-red-600'
                             : 'bg-black'
