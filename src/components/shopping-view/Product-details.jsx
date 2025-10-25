@@ -13,12 +13,24 @@ import { addToCart, fetchCartItems } from "@/store/shop/cart-slice"
 import { useDispatch, useSelector } from "react-redux"
 import { toast } from "sonner"
 import { setProductDetails } from "@/store/shop/products-slice"
+import { Label } from "@radix-ui/react-dropdown-menu"
+import StarRatingComponent from "../common/Stat-Rating"
+import { useEffect, useState } from "react"
+import { addReview, getReview } from "@/store/shop/review-slice"
 
 const ProductDetails = ({ open, setOpen, productDetails }) => {
 
+    const [reviewMsg, setReviewMsg] = useState("")
+    const [rating, setRating] = useState(0)
     const dispatch = useDispatch()
     const { user } = useSelector(state => state.auth)
     const { cartItems } = useSelector(state => state.shopCart)
+    const { reviews } = useSelector(state => state.shopReview)
+
+
+    const handleRatingChange = (getRating) => {
+        setRating(getRating)
+    }
 
 
     const handleAddToCart = (getCurrentProductId, getTotalStock) => {
@@ -49,6 +61,34 @@ const ProductDetails = ({ open, setOpen, productDetails }) => {
         dispatch(setProductDetails())
     }
 
+    const handleAddReview = () => {
+        dispatch(addReview({
+            productId: productDetails?._id,
+            userId: user?.id,
+            userName: user?.userName,
+            reviewMessage: reviewMsg,
+            reviewValue: rating
+        })).then(data => {
+            // console.log(data);
+            if (data?.payload?.success) {
+                setRating(0)
+                setReviewMsg('')
+                dispatch(getReview(productDetails?._id))
+                toast("Review added successfully")
+            }
+        })
+    }
+
+    useEffect(() => {
+        if (productDetails !== null)
+            dispatch(getReview(productDetails?._id))
+    }, [productDetails])
+
+    let averageReview = reviews && reviews.length > 0 ?
+        reviews.reduce((sum, reviewItem) => sum + reviewItem.reviewValue, 0) / reviews.length
+        : 0
+    // console.log(reviews);
+
     return (
         <Dialog open={open} onOpenChange={handleDialogClose} >
             <DialogContent className="grid grid-cols-2 gap-8 sm:p-12 max-w-[90vw] sm:max-w-[80vw] lg:max-w-[70vw] h-[95vh] overflow-y-scroll">
@@ -72,13 +112,9 @@ const ProductDetails = ({ open, setOpen, productDetails }) => {
                     </div>
                     <div className="flex items-center gap-2 mt-2">
                         <div className="flex item-center gap-0.5">
-                            <StarIcon className="w-5 h-5 fill-primary" />
-                            <StarIcon className="w-5 h-5 fill-primary" />
-                            <StarIcon className="w-5 h-5 fill-primary" />
-                            <StarIcon className="w-5 h-5 fill-primary" />
-                            <StarIcon className="w-5 h-5 fill-primary" />
+                            <StarRatingComponent rating={averageReview} />
                         </div>
-                        <span className="text-muted-foreground">(4.5)</span>
+                        <span className="text-muted-foreground">{averageReview.toFixed(2)}</span>
                     </div>
                     <div className="mt-4 mb-5">
                         {
@@ -97,7 +133,6 @@ const ProductDetails = ({ open, setOpen, productDetails }) => {
                                     Add to cart
                                 </Button>
                             )
-
                         }
 
                     </div>
@@ -105,46 +140,38 @@ const ProductDetails = ({ open, setOpen, productDetails }) => {
                     <div className="max-h-[300px] overflow-auto">
                         <h2 className="text-xl font-bold mb-4">Reviews</h2>
                         <div className="grid gap-6">
-                            <div className="flex gap-4">
-                                <Avatar className="w-10 h-10 border">
-                                    <AvatarFallback>SK</AvatarFallback>
-                                </Avatar>
-                                <div className="grid gap-1">
-                                    <div className="flex items-center gap-2">
-                                        <h3 className="font-bold">Suraj Kumar</h3>
-                                    </div>
-                                    <div className="flex item-center gap-0.5">
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                    </div>
-                                    <p className="text-muted-foreground">This is an awsome product</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-4">
-                                <Avatar className="w-10 h-10 border">
-                                    <AvatarFallback>SK</AvatarFallback>
-                                </Avatar>
-                                <div className="grid gap-1">
-                                    <div className="flex items-center gap-2">
-                                        <h3 className="font-bold">Suraj Kumar</h3>
-                                    </div>
-                                    <div className="flex item-center gap-0.5">
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                        <StarIcon className="w-5 h-5 fill-primary" />
-                                    </div>
-                                    <p className="text-muted-foreground">This is an awsome product</p>
-                                </div>
-                            </div>
+                            {
+                                reviews && reviews.length > 0 ?
+                                    reviews.map(reviewItem =>
+                                        <div className="flex gap-4">
+                                            <Avatar className="w-10 h-10 border">
+                                                <AvatarFallback>{reviewItem?.userName[0].toUpperCase()}</AvatarFallback>
+                                            </Avatar>
+                                            <div className="grid gap-1">
+                                                <div className="flex items-center gap-2">
+                                                    <h3 className="font-bold">{reviewItem?.userName}</h3>
+                                                </div>
+                                                <div className="flex item-center gap-0.5">
+                                                    <StarRatingComponent rating={reviewItem?.reviewValue} />
+                                                </div>
+                                                <p className="text-muted-foreground">{reviewItem?.reviewMessage}</p>
+                                            </div>
+                                        </div>
+                                    ) : <h3>No Reviews</h3>
+                            }
                         </div>
-                        <div className="mt-6 flex gap-2">
-                            <Input placeholder="write a review..." />
-                            <Button>Submit</Button>
+                        <div className="mt-10 flex flex-col gap-2">
+                            <Label>Write a review</Label>
+                            <div className="flex gap-1">
+                                <StarRatingComponent rating={rating} handleRatingChange={handleRatingChange} />
+                            </div>
+                            <Input name='reviewMsg' value={reviewMsg} onChange={(event) => setReviewMsg(event.target.value)} placeholder="write a review..." />
+                            <Button
+                                disabled={reviewMsg.trim() === ''}
+                                onClick={handleAddReview}
+                            >
+                                Submit
+                            </Button>
                         </div>
                     </div>
                 </div>
