@@ -24,7 +24,6 @@ const AdminProducts = () => {
     const [openCreatProductDialog, setOpenCreatProductDialog] = useState(false)
 
     const [formData, setFormData] = useState(initialFormData)
-
     const [imageFile, setImageFile] = useState(null)
     const [uploadedImageUrl, setUploadedImageUrl] = useState("")
     const [imageLoadingState, setImageLoadingState] = useState(false)
